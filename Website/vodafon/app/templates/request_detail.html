@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Заявка №{{rid}} – ВодаФон</title>
+<style>
+@font-face{font-family:'Inter';src:url('/static/css/Inter_1.ttf') format('truetype');}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{--green-dark:#3E8562;--green-mid:#8DC496;--green-light:#DAEEDE;--green-btn:#3FD55C;--gray-btn:#C4C4C4;--red-btn:#F56161;--white:#fff;--black:#000;--border:3px solid #000;--radius:10px;--font:'Inter',sans-serif;}
+body{font-family:var(--font);background:var(--green-light);min-height:100vh;color:var(--black);}
+.header{width:100%;background:var(--green-dark);height:80px;display:flex;align-items:center;position:relative;padding:0 20px;}
+.header-center{position:absolute;left:50%;transform:translateX(-50%);background:var(--green-mid);border-radius:var(--radius);padding:0 28px;height:100%;display:flex;align-items:center;justify-content:center;min-width:240px;}
+.header-center span{font-size:26px;color:var(--black);font-weight:400;}
+.header-right{position:absolute;right:20px;}
+.burger{width:44px;height:44px;display:flex;flex-direction:column;justify-content:center;gap:7px;padding:4px;text-decoration:none;}
+.burger span{display:block;width:36px;height:5px;background:var(--white);border-radius:3px;}
+.btn-lk{display:inline-flex;align-items:center;justify-content:center;font-family:var(--font);font-size:16px;border-radius:var(--radius);border:2px solid var(--white);padding:8px 18px;cursor:pointer;text-decoration:none;background:transparent;color:var(--white);transition:opacity .15s;}
+.btn-lk:hover{opacity:.8;}
+
+.page-wrap{max-width:1000px;margin:24px auto;padding:0 24px;}
+
+/* Шапка таблицы: №заявки | Установленное | Запрошенное */
+.cmp-header{display:grid;grid-template-columns:140px 1fr 1fr;gap:12px;margin-bottom:12px;align-items:center;}
+/* Номер заявки – белый фон, рамка */
+.rid-box{
+  background:var(--white);
+  border:var(--border);
+  border-radius:var(--radius);
+  padding:10px 14px;
+  font-size:20px;font-weight:600;
+  text-align:center;
+}
+.col-title{font-size:22px;text-align:center;font-weight:400;}
+
+/* Строки данных */
+.cmp-row{display:grid;grid-template-columns:140px 1fr 1fr;gap:12px;margin-bottom:10px;align-items:center;}
+.cmp-label{font-size:20px;}
+.cmp-box{background:var(--white);border:var(--border);border-radius:var(--radius);padding:10px 14px;font-size:20px;min-height:46px;}
+
+/* Строка телефона – занимает 2 колонки справа */
+.phone-row{display:grid;grid-template-columns:140px 1fr;gap:12px;margin-bottom:20px;align-items:center;}
+
+/* Кнопки */
+.form-actions{display:flex;gap:16px;margin-top:16px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;font-family:var(--font);font-size:22px;border-radius:var(--radius);border:var(--border);padding:14px 0;cursor:pointer;text-decoration:none;transition:opacity .15s;flex:1;}
+.btn:hover{opacity:.85;}
+.btn-green{background:var(--green-btn);color:var(--black);}
+.btn-gray {background:var(--gray-btn); color:var(--black);}
+.btn-red  {background:var(--red-btn);  color:var(--black);}
+</style>
+</head>
+<body>
+<header class="header">
+  <a href="/requests" class="burger"><span></span><span></span><span></span></a>
+  <div class="header-center"><span>Рассмотрение заявки</span></div>
+  <div class="header-right"><a href="/profile" class="btn-lk">Личный кабинет</a></div>
+</header>
+<main class="page-wrap">
+  <div class="cmp-header">
+    <div class="rid-box">№{{rid}}</div>
+    <div class="col-title">Установленное</div>
+    <div class="col-title">Запрошенное</div>
+  </div>
+
+  {{compare_rows}}
+
+  <div class="phone-row">
+    <div class="cmp-label">Номер телефона</div>
+    <div class="cmp-box" style="grid-column:2/-1;">{{phone}}</div>
+  </div>
+
+  {{decision_form}}
+</main>
+</body>
+</html>

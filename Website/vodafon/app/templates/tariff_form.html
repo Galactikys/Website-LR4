@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{form_title}} – ВодаФон</title>
+<style>
+@font-face{font-family:'Inter';src:url('/static/css/Inter_1.ttf') format('truetype');}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{--green-dark:#3E8562;--green-mid:#8DC496;--green-light:#DAEEDE;--green-btn:#3FD55C;--gray-btn:#C4C4C4;--red-btn:#F56161;--white:#fff;--black:#000;--border:3px solid #000;--radius:10px;--font:'Inter',sans-serif;}
+body{font-family:var(--font);background:var(--green-light);min-height:100vh;color:var(--black);}
+.header{width:100%;background:var(--green-dark);height:100px;display:flex;align-items:center;position:relative;padding:0 24px;}
+.header-center{position:absolute;left:50%;transform:translateX(-50%);background:var(--green-mid);border-radius:var(--radius);padding:0 32px;height:100%;display:flex;align-items:center;justify-content:center;min-width:280px;}
+.header-center span{font-size:26px;color:var(--black);font-weight:400;}
+.header-right{position:absolute;right:24px;}
+.burger{width:48px;height:48px;display:flex;flex-direction:column;justify-content:center;gap:8px;cursor:pointer;padding:4px;text-decoration:none;}
+.burger span{display:block;width:38px;height:5px;background:var(--white);border-radius:3px;}
+.btn-lk{display:inline-flex;align-items:center;justify-content:center;font-family:var(--font);font-size:16px;border-radius:var(--radius);border:2px solid var(--white);padding:9px 18px;cursor:pointer;text-decoration:none;background:transparent;color:var(--white);transition:opacity .15s;white-space:nowrap;}
+.btn-lk:hover{opacity:.8;}
+/* Форма – прямо на странице, без карточки */
+.form-wrap{max-width:900px;margin:36px auto;padding:0 32px;}
+.form-row{display:flex;align-items:center;margin-bottom:22px;gap:20px;}
+.form-label{font-size:24px;min-width:280px;flex-shrink:0;}
+.form-input{flex:1;font-family:var(--font);font-size:22px;padding:11px 16px;border:var(--border);border-radius:var(--radius);outline:none;background:var(--white);}
+.form-input:focus{border-color:var(--green-dark);}
+.form-unit{font-size:22px;min-width:48px;}
+/* Ограничение интернета – кнопки Да/Нет */
+.yn-row{display:flex;align-items:center;gap:14px;}
+.yn-btn{font-family:var(--font);font-size:22px;padding:10px 36px;border:var(--border);border-radius:var(--radius);cursor:pointer;background:var(--gray-btn);color:var(--black);transition:background .15s;}
+.yn-btn.active{background:#aaa;}
+.yn-sep{font-size:24px;font-weight:600;}
+/* Кнопки действий внизу */
+.form-actions{display:flex;gap:16px;margin-top:32px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;font-family:var(--font);font-size:22px;border-radius:var(--radius);border:var(--border);padding:14px 0;cursor:pointer;text-decoration:none;transition:opacity .15s;flex:1;}
+.btn:hover{opacity:.85;}
+.btn-green{background:var(--green-btn);color:var(--black);}
+.btn-gray {background:var(--gray-btn); color:var(--black);}
+.btn-red  {background:var(--red-btn);  color:var(--black);}
+.error-msg{color:#c0392b;background:#fdecea;border:2px solid #e74c3c;border-radius:var(--radius);padding:10px 14px;margin-bottom:16px;font-size:16px;}
+</style>
+</head>
+<body>
+<header class="header">
+  <a href="/menu" class="burger"><span></span><span></span><span></span></a>
+  <div class="header-center"><span>{{form_title}}</span></div>
+  <div class="header-right"><a href="/profile" class="btn-lk">Личный кабинет</a></div>
+</header>
+<main class="form-wrap">
+  {{error_block}}
+  <form id="tf" method="post" action="{{form_action}}">
+    <input type="hidden" name="internet_limit" id="il-val" value="{{internet_limit}}">
+    <div class="form-row">
+      <span class="form-label">Название</span>
+      <input class="form-input" type="text" name="name" value="{{name}}" required>
+    </div>
+    <div class="form-row">
+      <span class="form-label">Цена</span>
+      <input class="form-input" type="number" name="price" value="{{price}}" min="0" step="0.01" required>
+      <span class="form-unit">руб.</span>
+    </div>
+    <div class="form-row">
+      <span class="form-label">Трафик</span>
+      <input class="form-input" type="number" name="traffic" value="{{traffic}}" min="0" step="0.1" required>
+      <span class="form-unit">ГБ</span>
+    </div>
+    <div class="form-row">
+      <span class="form-label">Звонки</span>
+      <input class="form-input" type="number" name="calls" value="{{calls}}" min="0" required>
+      <span class="form-unit">мин.</span>
+    </div>
+    <div class="form-row">
+      <span class="form-label">Количество СМС</span>
+      <input class="form-input" type="number" name="sms" value="{{sms}}" min="0" required>
+    </div>
+    <div class="form-row">
+      <span class="form-label">Ограничение интернета</span>
+      <div class="yn-row">
+        <button type="button" id="btn-yes" class="yn-btn {{cls_yes}}" onclick="setIL(1)">Да</button>
+        <span class="yn-sep">/</span>
+        <button type="button" id="btn-no"  class="yn-btn {{cls_no}}"  onclick="setIL(0)">Нет</button>
+      </div>
+    </div>
+  </form>
+  <div class="form-actions">
+    {{delete_btn}}
+    <button type="button" class="btn btn-gray" onclick="location.href='{{cancel_url}}'">Отменить</button>
+    <button type="submit" form="tf" class="btn btn-green">Сохранить</button>
+  </div>
+</main>
+<script>
+function setIL(v){
+  document.getElementById('il-val').value = v;
+  document.getElementById('btn-yes').classList.toggle('active', v===1);
+  document.getElementById('btn-no').classList.toggle('active',  v===0);
+}
+</script>
+</body>
+</html>

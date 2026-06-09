@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Личный кабинет – ВодаФон</title>
+<style>
+@font-face{font-family:'Inter';src:url('/static/css/Inter_1.ttf') format('truetype');}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{--green-dark:#3E8562;--green-mid:#8DC496;--green-light:#DAEEDE;--green-btn:#3FD55C;--gray-btn:#C4C4C4;--red-btn:#F56161;--blue:#2735B2;--white:#fff;--black:#000;--border:3px solid #000;--radius:10px;--font:'Inter',sans-serif;}
+body{font-family:var(--font);background:var(--green-light);min-height:100vh;color:var(--black);}
+
+/* Шапка */
+.header{width:100%;background:var(--green-dark);height:100px;display:flex;align-items:center;position:relative;padding:0 28px;}
+.header-center{position:absolute;left:50%;transform:translateX(-50%);background:var(--green-mid);border-radius:var(--radius);padding:0 36px;height:100%;display:flex;align-items:center;min-width:340px;justify-content:center;}
+.header-center span{font-size:30px;color:var(--white);}
+.header-right{position:absolute;right:28px;}
+.burger{width:44px;height:44px;display:flex;flex-direction:column;justify-content:center;gap:7px;cursor:pointer;padding:4px;}
+.burger span{display:block;width:36px;height:4px;background:var(--white);border-radius:2px;}
+.btn-header{display:inline-flex;align-items:center;justify-content:center;font-family:var(--font);font-size:16px;border-radius:var(--radius);border:var(--border);padding:8px 20px;cursor:pointer;text-decoration:none;white-space:nowrap;background:transparent;border:2px solid var(--white);color:var(--white);}
+.btn-header:hover{opacity:.8;}
+
+/* Основная карточка – синяя, как на фото */
+.page-wrap{max-width:1000px;margin:36px auto;padding:0 28px;}
+.profile-card{
+  background:var(--blue);
+  border-radius:20px;
+  padding:36px 44px;
+  display:grid;
+  grid-template-columns:280px 1fr;
+  gap:28px 48px;
+}
+
+/* Левая колонка: аватар + пол + кнопка */
+.left-col{display:flex;flex-direction:column;gap:20px;}
+.avatar-label{font-size:18px;color:var(--white);margin-bottom:6px;}
+.avatar-box{
+  width:100%;aspect-ratio:1;max-width:260px;
+  background:var(--white);border-radius:10px;border:3px solid #000;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.avatar-box svg{width:60%;height:60%;opacity:.35;}
+.field-label{font-size:18px;color:var(--white);margin-bottom:6px;}
+.field-value{
+  width:100%;font-family:var(--font);font-size:20px;
+  padding:11px 16px;border:3px solid #000;border-radius:10px;
+  background:var(--white);color:#000;
+}
+.field-input{
+  width:100%;font-family:var(--font);font-size:20px;
+  padding:11px 16px;border:3px solid #000;border-radius:10px;
+  background:var(--white);color:#000;outline:none;
+}
+.field-input:focus{border-color:var(--green-mid);}
+select.field-input{cursor:pointer;}
+
+/* Кнопки */
+.btn{display:inline-flex;align-items:center;justify-content:center;font-family:var(--font);font-size:18px;border-radius:var(--radius);border:var(--border);padding:10px 22px;cursor:pointer;text-decoration:none;transition:opacity .15s;white-space:nowrap;}
+.btn:hover{opacity:.85;}
+.btn-gray{background:var(--gray-btn);color:#000;}
+.btn-red {background:var(--red-btn); color:#000;}
+.btn-green{background:var(--green-btn);color:#000;}
+
+/* Правая колонка: поля */
+.right-col{display:flex;flex-direction:column;gap:14px;justify-content:flex-start;}
+.field-group{display:flex;flex-direction:column;gap:5px;}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="burger" onclick="history.back()">
+    <span></span><span></span><span></span>
+  </div>
+  <div class="header-center"><span>Личный кабинет</span></div>
+  <div class="header-right">
+    <a href="/logout" class="btn-header">Выйти из профиля</a>
+  </div>
+</header>
+<main class="page-wrap">
+  <div class="profile-card">
+
+    <!-- ── ЛЕВАЯ КОЛОНКА ── -->
+    <div class="left-col">
+      <div>
+        <div class="field-label">Фото профиля:</div>
+        <div class="avatar-box">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="#aaa">
+            <circle cx="50" cy="35" r="22"/>
+            <path d="M10 95 Q10 65 50 65 Q90 65 90 95Z"/>
+          </svg>
+        </div>
+      </div>
+      <div>
+        <div class="field-label">Пол:</div>
+        <div id="v-gender" class="field-value">{{gender}}</div>
+        <select id="e-gender" name="gender" class="field-input" style="display:none;">
+          <option value="" {{sel_none}}>– не указан –</option>
+          <option value="мужской" {{sel_m}}>мужской</option>
+          <option value="женский" {{sel_f}}>женский</option>
+        </select>
+      </div>
+      <div>
+        <button id="edit-btn" class="btn btn-gray" onclick="toggleEdit(true)" style="width:100%;font-size:19px;padding:14px;">
+          Редактировать<br>профиль
+        </button>
+        <div id="save-btns" style="display:none;display:flex;flex-direction:column;gap:10px;display:none;">
+          <button class="btn btn-green" onclick="document.getElementById('profile-form').submit()" style="width:100%;">Сохранить</button>
+          <button class="btn btn-gray"  onclick="toggleEdit(false)" style="width:100%;">Отмена</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ПРАВАЯ КОЛОНКА ── -->
+    <form id="profile-form" method="post" action="/profile">
+      <input type="hidden" name="_gender_hidden" id="gender-hidden" value="{{gender}}">
+      <div class="right-col">
+        <div class="field-group">
+          <div class="field-label">Фамилия:</div>
+          <div id="v-surname" class="field-value">{{surname}}</div>
+          <input id="e-surname" name="surname" class="field-input" type="text" value="{{surname}}" style="display:none;" required>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Имя:</div>
+          <div id="v-name" class="field-value">{{w_name}}</div>
+          <input id="e-name" name="name" class="field-input" type="text" value="{{w_name}}" style="display:none;" required>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Отчество:</div>
+          <div id="v-patronymic" class="field-value">{{patronymic}}</div>
+          <input id="e-patronymic" name="patronymic" class="field-input" type="text" value="{{patronymic}}" style="display:none;" required>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Почта:</div>
+          <div id="v-email" class="field-value">{{email}}</div>
+          <input id="e-email" name="email" class="field-input" type="email" value="{{email_raw}}" style="display:none;">
+        </div>
+        <div class="field-group">
+          <div class="field-label">Телефон:</div>
+          <div id="v-phone" class="field-value">{{phone}}</div>
+          <input id="e-phone" name="phone" class="field-input" type="text" value="{{phone_raw}}" style="display:none;">
+        </div>
+      </div>
+    </form>
+
+  </div>
+</main>
+<script>
+function toggleEdit(on) {
+  var viewIds  = ['v-surname','v-name','v-patronymic','v-email','v-phone','v-gender'];
+  var editIds  = ['e-surname','e-name','e-patronymic','e-email','e-phone','e-gender'];
+  viewIds.forEach(function(id){ document.getElementById(id).style.display = on ? 'none' : ''; });
+  editIds.forEach(function(id){ document.getElementById(id).style.display = on ? ''     : 'none'; });
+  document.getElementById('edit-btn').style.display  = on ? 'none' : '';
+  document.getElementById('save-btns').style.display = on ? 'flex' : 'none';
+  // Sync gender select -> hidden input on form submit
+  if(on) {
+    document.getElementById('profile-form').addEventListener('submit', function(){
+      document.getElementById('gender-hidden').value = document.getElementById('e-gender').value;
+    });
+  }
+}
+</script>
+</body>
+</html>
